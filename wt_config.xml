@@ -1,0 +1,7 @@
+<server>
+    <application-settings location="*" >
+        <head-matter>
+            <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        </head-matter>
+    </application-settings>
+</server>
