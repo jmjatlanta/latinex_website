@@ -106,7 +106,7 @@ public:
         auto lastNameInput = add_line_edit(form, "Apellido");
         auto cedulaInput = add_line_edit(form, "Cedula");
         auto emailInput = add_line_edit(form, "Correo Electrónico");
-        auto passwordInput = add_line_edit(form, "Contraseña", true);
+        auto passwordInput = add_line_edit(form, "Contraseña", "", true);
         form->addWidget(std::make_unique<Wt::WBreak>());
         form->addWidget(std::make_unique<Wt::WBreak>());
         auto button = form->addWidget(std::make_unique<Wt::WPushButton>("Enviar"));

@@ -6,11 +6,15 @@ std::unique_ptr<Wt::WText> wText(const std::string &in)
     return std::make_unique<Wt::WText>(in);
 }
 
-Wt::WLineEdit* add_line_edit(Wt::WContainerWidget* parent, const std::string& labelText, bool isPassword)
+Wt::WLineEdit* add_line_edit(Wt::WContainerWidget* parent, const std::string& labelText, const std::string& value, bool isPassword, bool isEditable)
 {
     auto input = parent->addWidget(std::make_unique<Wt::WLineEdit>());
     if (isPassword)
         input->setEchoMode(Wt::EchoMode::Password);
+    if (!isEditable)
+        input->setDisabled(true);
+    if (!value.empty())
+        input->setText(value);
     input->setStyleClass("w3-input");
     auto label = parent->addWidget(std::make_unique<Wt::WLabel>(labelText));
     label->setBuddy(input);

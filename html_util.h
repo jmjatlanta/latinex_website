@@ -24,7 +24,7 @@ std::unique_ptr<Wt::WText> wText(const std::string &in);
  * @param isPassword true if should be a password field
  * @return a pointer to the added input
  */
-Wt::WLineEdit* add_line_edit(Wt::WContainerWidget* parent, const std::string& labelText, bool isPassword = false);
+Wt::WLineEdit* add_line_edit(Wt::WContainerWidget* parent, const std::string& labelText, const std::string& value = "", bool isPassword = false, bool isEditable = true);
 
 /***
  * @brief add a <br/> element
