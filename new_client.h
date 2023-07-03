@@ -252,6 +252,7 @@ public:
 
     void onStockListResponse(const latinex::datafeed::StockListResponse &resp) override {}
     void onListResponse(const latinex::datafeed::ListResponse &resp) override {}
+    void onLoginResponse(const latinex::datafeed::LoginResponse& resp) override {}
     void onRegisterResponse(const latinex::datafeed::RegisterResponse &resp) override
     {
         // TODO: Check if success

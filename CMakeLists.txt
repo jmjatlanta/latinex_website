@@ -24,6 +24,7 @@ add_executable(latinex_website
     ../latinex_datafeed/build/stock.pb.cc
     ../latinex_datafeed/build/lists.pb.cc
     ../latinex_datafeed/build/login.pb.cc
+    ../latinex_datafeed/build/account.pb.cc
     ../latinex_datafeed/latinex_exchange/src/logger.cpp
 )
 

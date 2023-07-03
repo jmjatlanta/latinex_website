@@ -4,6 +4,8 @@
 #include "rapidjson/include/rapidjson/document.h"
 #include "rapidjson/include/rapidjson/stringbuffer.h"
 #include "rapidjson/include/rapidjson/writer.h"
+#include "../latinex_datafeed/datafeed_websocket_client.h"
+#include "../latinex_datafeed/build/account.pb.h"
 #include "db/db_connection.h"
 #include "db/account.h"
 #include "db/inversionista.h"
@@ -25,7 +27,7 @@
 #include <memory>
 #include <vector>
 
-class AdminClient: public Wt::WApplication 
+class AdminClient: public Wt::WApplication, DatafeedWebsocketListener
 {
     Wt::WTable* containerTable = nullptr;
     std::string appName = "Administración";
@@ -127,8 +129,8 @@ class AdminClient: public Wt::WApplication
             {
                 std::shared_ptr<DbConnection> conn = DbConnection::GetDbConnection();
                 std::string where = "WHERE nombre = '" + userName + "' AND contrasena = '" + password + "'";
-                std::shared_ptr<Representante> rep = Representante::select_one(where, conn);
-                if (rep == nullptr)
+                representante = Representante::select_one(where, conn);
+                if (representante == nullptr)
                 {
                     setInternalPath("/ec", true);
                     return;
@@ -236,24 +238,32 @@ class AdminClient: public Wt::WApplication
                     }
                     // TODO: Handle multiple accounts
                     // add a new account
-                    std::shared_ptr<Account> acct = nullptr;
+                    current_account = nullptr;
                     if (accounts.size() > 0)
-                        acct = accounts[0];
+                        current_account = accounts[0];
                     if ( (newStatus == 3 || newStatus == 4) )
                     {
                         int64_t balance = get_balance(funds);
                         int64_t available_balance = get_balance(funds_available); 
                         if (acct == nullptr)
                         {
-                            acct = std::make_shared<Account>();
-                            acct->set_desc("Cuenta Principal");
-                            acct->set_inversionista_id(investor->get_id());
+                            current_account = std::make_shared<Account>();
+                            current_account->set_desc("Cuenta Principal");
+                            current_account->set_inversionista_id(investor->get_id());
                         }
-                        acct->set_balance(balance);
-                        acct->set_available_balance(available_balance);
-                        acct->save(conn);
+                        current_account->set_balance(balance);
+                        current_account->set_available_balance(available_balance);
+                        current_account->save(conn);
                     }
-
+                    // connect to latinex_datafeed
+                    websocketClient = std::make_shared<DatafeedWebsocketClient>("ws://127.0.0.1:8100");
+                    websocketClient->addDatafeedWebsocketListener(this);
+                    latinex::datafeed::LoginRequest loginMsg;
+                    loginMsg.set_username(representante->get_nombre());
+                    loginMsg.set_password(representante->get_contrasena());
+                    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+                    websocketClient->send(websocketClient->serialize(loginMsg, MessageType::LOGIN));
+                    // trigger account update
                     setInternalPath("/page1", true);
                 });
             }
@@ -313,6 +323,25 @@ class AdminClient: public Wt::WApplication
         }
     }
 
+    // DatafeedListener implementation
+    virtual void onLoginResponse(const latinex::datafeed::LoginResponse& resp)
+    {
+        if (resp.response() == "success" && websocketClient != nullptr && current_account != nullptr)
+        {
+            latinex::datafeed::AccountRequest msg;
+            msg.set_id(current_account->get_id());
+            websocketClient->send(websocketClient->serialize(msg, MessageType::ADMIN_ACCOUNT_UPDATE));
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
+            current_account = nullptr;
+        }
+    }
+    virtual void onStockListResponse(const latinex::datafeed::StockListResponse& resp) {}
+    virtual void onListResponse(const latinex::datafeed::ListResponse& resp) {}
+    virtual void onRegisterResponse(const latinex::datafeed::RegisterResponse& resp) {}
+
     private:
     latinex::Logger* logger = nullptr;
+    std::shared_ptr<Representante> representante = nullptr;
+    std::shared_ptr<Account> current_account = nullptr;
+    std::shared_ptr<DatafeedWebsocketClient> websocketClient = nullptr;
 };
