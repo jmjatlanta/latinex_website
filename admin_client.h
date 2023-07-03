@@ -330,7 +330,7 @@ class AdminClient: public Wt::WApplication, DatafeedWebsocketListener
         {
             latinex::datafeed::AccountRequest msg;
             msg.set_id(current_account->get_id());
-            websocketClient->send(websocketClient->serialize(msg, MessageType::ADMIN_ACCOUNT_UPDATE));
+            websocketClient->send(websocketClient->serialize(msg, MessageType::SINGLE_ACCOUNT_UPDATE));
             std::this_thread::sleep_for(std::chrono::milliseconds(200));
             current_account = nullptr;
         }
