@@ -192,10 +192,8 @@ class AdminClient: public Wt::WApplication
                 selection->addItem("Esperando Fondos");
                 selection->addItem("Abierta");
                 selection->addItem("Cerrada");
-                selection->setCurrentIndex(investor->get_inversionista_status_id()-1);
                 // make a section that can be made invisible
                 auto fundsArea = form->addWidget(std::make_unique<Wt::WContainerWidget>());
-                fundsArea->hide();
                 int64_t balance = 0;
                 int64_t available_balance = 0;
                 for (auto acct : accounts)
@@ -214,6 +212,13 @@ class AdminClient: public Wt::WApplication
                     else
                         fundsArea->hide();
                 });
+                // set the initial value and visibility
+                int idx = investor->get_inversionista_status_id() - 1;
+                selection->setCurrentIndex(idx);
+                if (idx == 3 || idx == 4)
+                    fundsArea->show();
+                else
+                    fundsArea->hide();
                 form->addWidget(wBr());
                 form->addWidget(wBr());
                 // save / back
@@ -285,19 +290,21 @@ class AdminClient: public Wt::WApplication
                 anchor->clicked().connect([this, userid]() {
                     accountId = userid;
                 });
-                add_text(table, row_id, 1, "Cuenta Nueva");
                 add_text(table, row_id, 2, "2023-06-30 15:47");
                 add_text(table, row_id, 3, std::to_string(user->get_id()) + " - " + user->get_nombre());
                 switch(user->get_inversionista_status_id())
                 {
                     case 1:
+                        add_text(table, row_id, 1, "Cuenta Nueva");
                         add_text(table, row_id, 4, "Esperando Aprobación");
                         break;
                     case 3:
+                        add_text(table, row_id, 1, "Cuenta Nueva");
                         add_text(table, row_id, 4, "Esperando Fondos");
                         break;
                     case 4:
-                        add_text(table, row_id, 4, "Abierta - revisión pendiente");
+                        add_text(table, row_id, 1, "Revisión pendiente");
+                        add_text(table, row_id, 4, "Abierta");
                         break;
                 }                    
                 ++row_id;
