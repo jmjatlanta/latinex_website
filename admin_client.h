@@ -193,21 +193,27 @@ class AdminClient: public Wt::WApplication
                 selection->addItem("Abierta");
                 selection->addItem("Cerrada");
                 selection->setCurrentIndex(investor->get_inversionista_status_id()-1);
-                Wt::WLineEdit* funds = nullptr;
-                Wt::WLineEdit* funds_available = nullptr;
-                if (investor->get_inversionista_status_id() == 3 || investor->get_inversionista_status_id() == 4)
+                // make a section that can be made invisible
+                auto fundsArea = form->addWidget(std::make_unique<Wt::WContainerWidget>());
+                fundsArea->hide();
+                int64_t balance = 0;
+                int64_t available_balance = 0;
+                for (auto acct : accounts)
                 {
-                    int64_t balance = 0;
-                    int64_t available_balance = 0;
-                    for (auto acct : accounts)
-                    {
-                        balance += acct->get_balance();
-                        available_balance += acct->get_available_balance();
-                    }
-                    funds = add_line_edit(form, "Fondos", std::to_string( ((double)balance)/100), false, true);
-                    funds_available = add_line_edit(form, "Fondos Disponible", 
-                            std::to_string(((double)available_balance) / 100), false, true);
+                    balance += acct->get_balance();
+                    available_balance += acct->get_available_balance();
                 }
+                Wt::WLineEdit* funds = add_line_edit(fundsArea, "Fondos", std::to_string(((double)balance)/100), false, true);
+                Wt::WLineEdit* funds_available = add_line_edit(fundsArea, "Fondos Disponible", 
+                            std::to_string(((double)available_balance) / 100), false, true);
+                // have the selection control the visibility of the seciton
+                selection->activated().connect( [this, selection, fundsArea] () {
+                    int idx = selection->currentIndex() + 1;
+                    if ( idx == 3 || idx == 4)
+                        fundsArea->show();
+                    else
+                        fundsArea->hide();
+                });
                 form->addWidget(wBr());
                 form->addWidget(wBr());
                 // save / back
@@ -266,10 +272,10 @@ class AdminClient: public Wt::WApplication
         add_text(table, 0, 3, "Cuenta");
         add_text(table, 0, 4, "Estado");
         // select all open tasks
-        // for now, just get all inversionistas with inversionista_status_id in (1, 2, 3)
+        // for now, just get all inversionistas with inversionista_status_id in (1, 3, 4)
         try {
             std::shared_ptr<DbConnection> conn = DbConnection::GetDbConnection();
-            std::string where = "WHERE inversionista_status_id in (1, 3)";
+            std::string where = "WHERE inversionista_status_id in (1, 3, 4)";
             std::vector<std::shared_ptr<Inversionista> > users = Inversionista::select_multiple(where, conn);
             int row_id = 1;
             for( auto user : users )
@@ -282,11 +288,18 @@ class AdminClient: public Wt::WApplication
                 add_text(table, row_id, 1, "Cuenta Nueva");
                 add_text(table, row_id, 2, "2023-06-30 15:47");
                 add_text(table, row_id, 3, std::to_string(user->get_id()) + " - " + user->get_nombre());
-                if (user->get_inversionista_status_id() == 1)
-                    add_text(table, row_id, 4, "Esperando Aprobación");
-                else
-                    add_text(table, row_id, 4, "Esperando Fondos");
-                    
+                switch(user->get_inversionista_status_id())
+                {
+                    case 1:
+                        add_text(table, row_id, 4, "Esperando Aprobación");
+                        break;
+                    case 3:
+                        add_text(table, row_id, 4, "Esperando Fondos");
+                        break;
+                    case 4:
+                        add_text(table, row_id, 4, "Abierta - revisión pendiente");
+                        break;
+                }                    
                 ++row_id;
             }
         } catch (const sql::SQLException& sqe) {
