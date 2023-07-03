@@ -1,2 +1,4 @@
 build/*
 .vscode/*
+latinex_website.log
+latinex_website.pid

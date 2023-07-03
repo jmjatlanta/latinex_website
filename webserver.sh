@@ -1,14 +1,16 @@
 #/bin/bash
 
+dir=/home/jmjatlanta/Development/cpp/latinex_website
 exe=latinex_website
 
 function clean_app() {
+	cd $dir
     rm *.log
 }
 
 function start_app() {
-	cd build
-    ./$exe --docroot ../ --http-listen=127.0.0.1:9090 -c ../wt_config.xml > $exe.log 2>&1 &
+	cd $dir/build
+    ./$exe --docroot ../ --http-listen=127.0.0.1:9090 -c ../wt_config.xml >../$exe.log 2>&1 &
 	app_pid=$!
 	cd ..
 	sleep 3
@@ -22,6 +24,7 @@ function start_app() {
 }
 
 function stop_app() {
+	cd $dir
 	application_pid=$(cat $exe.pid)
 	echo "Stopping process, Details:"
 	ps -p $application_pid
