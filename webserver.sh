@@ -1,6 +1,6 @@
 #/bin/bash
 
-dir=/home/jmjatlanta/Development/cpp/latinex_website
+dir=/home/jmjatlanta/Development/cpp/latinex_datafeed
 exe=latinex_website
 
 function clean_app() {

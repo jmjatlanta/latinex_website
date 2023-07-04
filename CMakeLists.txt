@@ -12,27 +12,34 @@ set(MYSQL_LIB_DIR /usr/lib/x86_64-linux-gnu)
 find_package( Boost 1.62 REQUIRED)
 find_package( Protobuf 1.0 REQUIRED)
 
+file(GLOB proto_generated
+    ../build/account.pb.cc
+    ../build/lists.pb.cc
+    ../build/login.pb.cc
+    ../build/order.pb.cc
+    ../build/stock.pb.cc
+    ../build/subscription.pb.cc
+)
+
 add_executable(latinex_website 
     latinex_website.cpp
     html_util.cpp
-    ../latinex_datafeed/datafeed_websocket_client.cpp
-    ../latinex_datafeed/db/db_connection.cpp
-    ../latinex_datafeed/db/account.cpp
-    ../latinex_datafeed/db/inversionista.cpp
-    ../latinex_datafeed/db/inversionista_identidad.cpp
-    ../latinex_datafeed/db/representante.cpp
-    ../latinex_datafeed/build/stock.pb.cc
-    ../latinex_datafeed/build/lists.pb.cc
-    ../latinex_datafeed/build/login.pb.cc
-    ../latinex_datafeed/build/account.pb.cc
-    ../latinex_datafeed/latinex_exchange/src/logger.cpp
+    ../datafeed_websocket_client.cpp
+    ../db/db_connection.cpp
+    ../db/account.cpp
+    ../db/inversionista.cpp
+    ../db/inversionista_identidad.cpp
+    ../db/representante.cpp
+    ../latinex_exchange/src/latinex_config.cpp
+    ${proto_generated}
+    ../latinex_exchange/src/logger.cpp
 )
 
 target_include_directories(latinex_website PRIVATE
     ${WT_INCLUDE_DIR}
-    ../latinex_datafeed
-    ../latinex_datafeed/latinex_exchange/src
-    ../websocketpp
+    ../
+    ../latinex_exchange/src
+    ../../websocketpp
 )
 
 target_link_libraries(latinex_website
