@@ -6,6 +6,7 @@
 #include "rapidjson/include/rapidjson/writer.h"
 #include "../latinex_datafeed/datafeed_websocket_client.h"
 #include "../latinex_datafeed/build/account.pb.h"
+#include "../latinex_datafeed/latinex_exchange/src/latinex_config.h"
 #include "db/db_connection.h"
 #include "db/account.h"
 #include "db/inversionista.h"
@@ -203,9 +204,10 @@ class AdminClient: public Wt::WApplication, DatafeedWebsocketListener
                     balance += acct->get_balance();
                     available_balance += acct->get_available_balance();
                 }
-                Wt::WLineEdit* funds = add_line_edit(fundsArea, "Fondos", std::to_string(((double)balance)/100), false, true);
+                Wt::WLineEdit* funds = add_line_edit(fundsArea, "Fondos", 
+                        balance_to_string(balance), false, true);
                 Wt::WLineEdit* funds_available = add_line_edit(fundsArea, "Fondos Disponible", 
-                            std::to_string(((double)available_balance) / 100), false, true);
+                        balance_to_string(available_balance), false, true);
                 // have the selection control the visibility of the seciton
                 selection->activated().connect( [this, selection, fundsArea] () {
                     int idx = selection->currentIndex() + 1;
