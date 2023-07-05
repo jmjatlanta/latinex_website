@@ -1,6 +1,8 @@
 #/bin/bash
 
 dir=/home/jmjatlanta/Development/cpp/latinex_datafeed
+start_dir=$dir/latinex_website
+build_dir=$dir/build
 exe=latinex_website
 
 function clean_app() {
@@ -9,10 +11,10 @@ function clean_app() {
 }
 
 function start_app() {
-	cd $dir/build
-    ./$exe --docroot ../ --http-listen=127.0.0.1:9090 -c ../wt_config.xml >../$exe.log 2>&1 &
+	cd $build_dir
+    $build_dir/$exe/$exe --docroot $start_dir --http-listen=127.0.0.1:9090 -c $start_dir/wt_config.xml >$dir/$exe.log 2>&1 &
 	app_pid=$!
-	cd ..
+	cd $dir
 	sleep 3
 	if ps -p $app_pid > /dev/null
 	then
