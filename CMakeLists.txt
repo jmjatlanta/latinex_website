@@ -33,6 +33,8 @@ add_executable(latinex_website
     ../latinex_exchange/src/latinex_config.cpp
     ${proto_generated}
     ../latinex_exchange/src/logger.cpp
+    activity/account_review.cpp
+    activity/list_inbox.cpp
 )
 
 target_include_directories(latinex_website PRIVATE

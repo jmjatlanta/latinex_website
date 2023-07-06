@@ -1,3 +1,4 @@
+#include "logger.h"
 #include "../latinex_datafeed/datafeed_websocket_client.h"
 #include "../latinex_datafeed/rapidjson/include/rapidjson/document.h"
 #include "../latinex_datafeed/rapidjson/include/rapidjson/stringbuffer.h"
@@ -17,8 +18,6 @@
 #include <Wt/WServer.h>
 #include <thread>
 #include <vector>
-
-
 
 std::unique_ptr<Wt::WApplication> createNewClientApplication(const Wt::WEnvironment& env) {
     return std::make_unique<NewClient>(env);
