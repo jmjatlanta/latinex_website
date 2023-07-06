@@ -39,9 +39,12 @@ int main(int argc, char** argv)
     latinex::Logger* logger = latinex::Logger::getInstance();
     try {
         Wt::WServer server(argc, argv, WTHTTP_CONFIGURATION);
-        server.addEntryPoint(Wt::EntryPointType::Application, std::bind(&createNewClientApplication, std::placeholders::_1), "/");
-        server.addEntryPoint(Wt::EntryPointType::Application, std::bind(&createClientApplication, std::placeholders::_1), "/login");
-        server.addEntryPoint(Wt::EntryPointType::Application, std::bind(&createAdminApplication, std::placeholders::_1), "/admin");
+        server.addEntryPoint(Wt::EntryPointType::Application, 
+                std::bind(&createNewClientApplication, std::placeholders::_1), "/");
+        server.addEntryPoint(Wt::EntryPointType::Application, 
+                std::bind(&createClientApplication, std::placeholders::_1), "/login");
+        server.addEntryPoint(Wt::EntryPointType::Application, 
+                std::bind(&createAdminApplication, std::placeholders::_1), "/admin");
         server.run();
     }
     catch (const Wt::WServer::Exception& e) {
