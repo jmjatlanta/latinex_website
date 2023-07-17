@@ -110,7 +110,7 @@ void AccountReview::show(Wt::WContainerWidget* container)
                 {
                     int64_t balance = get_balance(funds);
                     int64_t available_balance = get_balance(funds_available); 
-                    if (acct == nullptr)
+                    if (current_account == nullptr)
                     {
                         current_account = std::make_shared<Account>();
                         current_account->set_desc("Cuenta Principal");
