@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<messages>
+    <message id="str.try_again">Intentar de nuevo</message>
+    <message id="str.name">Nombre</message>
+    <message id="str.password">Contraseña</message>
+    <message id="str.submit_login">Iniciar</message>
+    <message id="str.id">Id</message>
+    <message id="str.process">Processo</message>
+    <message id="str.created">Creado</message>
+    <message id="str.account">Cuenta</message>
+    <message id="str.status">Estado</message>
+    <message id="str.tasks_for">Tareas de</message>
+    <message id="str.account_number">Número de cuenta</message>
+    <message id="str.first_name">Nombre</message>
+    <message id="str.last_name">Apellido</message>
+    <message id="str.cedula">Cedula</message>
+    <message id="str.username">Userario</message>
+    <message id="str.balance">Balance</message>
+    <message id="str.available_balance">Balance disponible</message>
+    <message id="str.save">Guardar</message>
+</messages>

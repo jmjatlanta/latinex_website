@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<messages>
+    <message id="tpl.login">
+        <div class="w3-container w3-card-4">
+            <table>
+                <tr>
+                    <td>${tr:str.name}</td><td>${fld.name}</td>
+                </tr>
+                <tr>
+                    <td>${tr:str.password}</td><td>${fld.password}</td>
+                </tr>
+            </table>
+            <br/>
+            ${btn.submit}
+        </div>
+    </message>
+    <message id="tpl.list_inbox">
+        <div class="w3-container w3-card-4">
+            <strong>${tr:str.tasks_for}</strong> ${user_name}
+            <br/>
+            <br/>
+            <table>
+                <tr>
+                    <th>${tr:str.id}</th>
+                    <th>${tr:str.process}</th>
+                    <th>${tr:str.created}</th>
+                    <th>${tr:str.account}</th>
+                    <th>${tr:str.status}</th>
+                </tr>
+                ${inbox_rows}
+            </table>
+        </div>
+    </message>
+    <message id="tpl.list_inbox_row">
+        <tr>
+            <td>${link}</td>
+            <td>${account_status}</td>
+            <td>${created_date}</td>
+            <td>${account_name}</td>
+            <td>${action_status}</td>
+        </tr>
+    </message>
+    <message id="tpl.funds_area">
+        ${balance_label} ${balance}
+        ${available_balance_label} ${available_balance}
+    </message>
+    <message id="tpl.account_review">
+        <strong>${tr:str.account_number}</strong> ${account_id}
+        <br/>
+        <br/>
+        ${first_name_label} ${first_name}
+        ${last_name_label} ${last_name}
+        ${cedula_label} ${cedula}
+        ${username_label} ${username}
+        <br/>
+        <br/>
+        ${tr:str.status} ${account_status_selection}
+        ${funds_area}
+        <br/>
+        <br/>
+        ${save_button}
+    </message>
+</messages>

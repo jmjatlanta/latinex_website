@@ -6,7 +6,8 @@ std::unique_ptr<Wt::WText> wText(const std::string &in)
     return std::make_unique<Wt::WText>(in);
 }
 
-Wt::WLineEdit* add_line_edit(Wt::WContainerWidget* parent, const std::string& labelText, const std::string& value, bool isPassword, bool isEditable)
+Wt::WLineEdit* add_line_edit(Wt::WContainerWidget* parent, const Wt::WString& labelText, const std::string& value, 
+        bool isPassword, bool isEditable)
 {
     auto input = parent->addWidget(std::make_unique<Wt::WLineEdit>());
     if (isPassword)
@@ -21,6 +22,14 @@ Wt::WLineEdit* add_line_edit(Wt::WContainerWidget* parent, const std::string& la
     label->setStyleClass("w3-label w3-validate");
     return input;
 }
+
+/*
+Wt::WLineEdit* add_line_edit(Wt::WContainerWidget* parent, const std::string& labelText, const std::string& value, 
+        bool isPassword, bool isEditable)
+{
+    return add_line_edit(parent, labelText, value, isPassword, isEditable);
+}
+*/
 
 std::unique_ptr<Wt::WBreak> wBr() { return std::make_unique<Wt::WBreak>(); }
 

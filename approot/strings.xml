@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<messages>
+    <message id="str.try_again">Try again</message>
+    <message id="str.name">Name</message>
+    <message id="str.password">Password</message>
+    <message id="str.submit_login">Login</message>
+    <message id="str.id">Id</message>
+    <message id="str.process">Process</message>
+    <message id="str.created">Created</message>
+    <message id="str.account">Account</message>
+    <message id="str.status">Status</message>
+    <message id="str.tasks_for">Tasks for</message>
+    <message id="str.account_number">Account number</message>
+    <message id="str.first_name">First name</message>
+    <message id="str.last_name">Last name</message>
+    <message id="str.cedula">Cedula/Passport</message>
+    <message id="str.username">Username</message>
+    <message id="str.balance">Balance</message>
+    <message id="str.available_balance">Available balance</message>
+    <message id="str.save">Save</message>
+</messages>

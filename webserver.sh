@@ -12,7 +12,7 @@ function clean_app() {
 
 function start_app() {
 	cd $build_dir
-    $build_dir/$exe/$exe --docroot $start_dir --http-listen=127.0.0.1:9090 -c $start_dir/wt_config.xml >$dir/$exe.log 2>&1 &
+    $build_dir/$exe/$exe --docroot $start_dir/docroot --approot $start_dir/approot --http-listen=127.0.0.1:9090 >$dir/$exe.log 2>&1 &
 	app_pid=$!
 	cd $dir
 	sleep 3

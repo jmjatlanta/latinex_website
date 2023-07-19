@@ -24,6 +24,7 @@ file(GLOB proto_generated
 add_executable(latinex_website 
     latinex_website.cpp
     html_util.cpp
+    admin_client.cpp
     ../datafeed_websocket_client.cpp
     ../db/db_connection.cpp
     ../db/account.cpp
@@ -34,7 +35,6 @@ add_executable(latinex_website
     ${proto_generated}
     ../latinex_exchange/src/logger.cpp
     activity/account_review.cpp
-    activity/list_inbox.cpp
 )
 
 target_include_directories(latinex_website PRIVATE

@@ -20,15 +20,23 @@
 #include <vector>
 
 std::unique_ptr<Wt::WApplication> createNewClientApplication(const Wt::WEnvironment& env) {
-    return std::make_unique<NewClient>(env);
+    auto app = std::make_unique<NewClient>(env);
+    app->messageResourceBundle().use(app->appRoot()+"strings");
+    return app;
 }
 
 std::unique_ptr<Wt::WApplication> createClientApplication(const Wt::WEnvironment& env) {
-    return std::make_unique<RegularClient>(env);
+    auto app = std::make_unique<RegularClient>(env);
+    app->messageResourceBundle().use(app->appRoot()+"strings");
+    return app;
 }
 
 std::unique_ptr<Wt::WApplication> createAdminApplication(const Wt::WEnvironment& env) {
-    return std::make_unique<AdminClient>(env);
+    auto app = std::make_unique<AdminClient>(env);
+    app->setLocale(Wt::WLocale("es"));
+    app->messageResourceBundle().use(app->appRoot()+"strings");
+    app->messageResourceBundle().use(app->appRoot()+"admin_templates");
+    return app;
 }
 
 /***

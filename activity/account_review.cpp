@@ -1,10 +1,13 @@
+#include "latinex_config.h"
 #include "account_review.h"
 #include "../admin_client.h"
-
-AccountReview::AccountReview(AdminClient* parent, uint64_t accountId) 
-        : Activity(), parent(parent), accountId(accountId)
-{
-}
+#include "db/inversionista.h"
+#include "db/inversionista_identidad.h"
+#include "build/account.pb.h"
+#include <Wt/WLineEdit.h>
+#include <Wt/WLabel.h>
+#include <Wt/WComboBox.h>
+#include <Wt/WPushButton.h>
 
 int64_t get_balance(Wt::WLineEdit* control)
 {
@@ -17,7 +20,31 @@ int64_t get_balance(Wt::WLineEdit* control)
     return 0;
 }
 
-void AccountReview::show(Wt::WContainerWidget* container)
+Wt::WLineEdit* bind_line_edit(Wt::WTemplate* parent, const std::string& element_name, const std::string& value, 
+        const std::string& label_element_name, const Wt::WString& label_value, bool editable = true)
+{
+    auto input = parent->bindWidget(element_name, std::make_unique<Wt::WLineEdit>());
+    input->setStyleClass("w3-input");
+    input->setText(value);
+    input->setDisabled(!editable);
+    auto label = parent->bindWidget(label_element_name, std::make_unique<Wt::WLabel>(label_value));
+    label->setBuddy(input);
+    return input;
+}
+
+class FundsTemplate : public Wt::WTemplate
+{
+    public:
+    FundsTemplate(AccountReviewActivity* parent, int64_t balance, int64_t available_balance) : Wt::WTemplate(tr("tpl.funds_area"))
+    {
+            funds = bind_line_edit(this, "balance", balance_to_string(balance), "balance_label", tr("str.balance"));
+            funds_available = bind_line_edit(this, "available_balance", balance_to_string(available_balance), "available_balance_label", tr("str.available_balance"));
+    }
+    Wt::WLineEdit* funds = nullptr;
+    Wt::WLineEdit* funds_available = nullptr;
+};
+
+AccountReviewActivity::AccountReviewActivity(AdminClient* parent, uint64_t accountId) : Activity("tpl.account_review")
 {
     // get account records
     try {
@@ -28,7 +55,7 @@ void AccountReview::show(Wt::WContainerWidget* container)
         if (investor == nullptr)
         {
             logger->error("AccountReview", "reviewAccount: No account found: " + std::to_string(accountId));
-            parent->setErrorMessage("<strong>Error</strong> Also pasó. Estamos trabajando para mejorar. Disculpe.");
+            parent->setErrorMessage("<strong>Error</strong> Algo pasó. Estamos trabajando para mejorar. Disculpe.");
             parent->setInternalPath("/ec", true);
         }
         else
@@ -37,29 +64,25 @@ void AccountReview::show(Wt::WContainerWidget* container)
             std::string where = "WHERE inversionista_id = " + std::to_string(investor->get_id());
             std::vector<std::shared_ptr<Account> > accounts = Account::select_multiple(where, conn);
             // show the form as static
-            auto form = container->addWidget(std::make_unique<Wt::WContainerWidget>());
+            auto form = parent->root();
             form->setStyleClass("w3-container w3-card-4");
-            form->addWidget(wText("<strong>Numero de cuenta:</strong> " + std::to_string(accountId)));
-            form->addWidget(wBr());
-            form->addWidget(wBr());
-            add_line_edit(form, "Primer Nombre", investor->get_nombre(), false, false);
-            add_line_edit(form, "Apellido", investor->get_nombre(), false, false);
-            add_line_edit(form, "Cedula", investor->get_cedula(), false, false);
+            bindString("account_id", std::to_string(accountId));
+            // first name
+            bind_line_edit(this, "first_name", investor->get_nombre(), "first_name_label", tr("str.first_name"), false);
+            bind_line_edit(this, "last_name", investor->get_nombre(), "last_name_label", tr("str.last_name"), false);
+            bind_line_edit(this, "cedula", investor->get_cedula(), "cedula_label", tr("str.cedula"), false);
             for(auto identity : identities)
             {
-                add_line_edit(form, "Identidad", identity->get_username(), false, false);
+                bind_line_edit(this, "username", identity->get_username(), "username_label", tr("str.username"), false);
             }
-            form->addWidget(std::make_unique<Wt::WBreak>());
-            form->addWidget(std::make_unique<Wt::WBreak>());
             // provide choices
-            auto selection = form->addWidget(std::make_unique<Wt::WComboBox>());
+            auto selection = bindWidget("account_status_selection", std::make_unique<Wt::WComboBox>());
             selection->addItem("Nuevo");
             selection->addItem("Rechazado");
             selection->addItem("Esperando Fondos");
             selection->addItem("Abierta");
             selection->addItem("Cerrada");
             // make a section that can be made invisible
-            auto fundsArea = form->addWidget(std::make_unique<Wt::WContainerWidget>());
             int64_t balance = 0;
             int64_t available_balance = 0;
             for (auto acct : accounts)
@@ -67,10 +90,8 @@ void AccountReview::show(Wt::WContainerWidget* container)
                 balance += acct->get_balance();
                 available_balance += acct->get_available_balance();
             }
-            Wt::WLineEdit* funds = add_line_edit(fundsArea, "Fondos", 
-                    balance_to_string(balance), false, true);
-            Wt::WLineEdit* funds_available = add_line_edit(fundsArea, "Fondos Disponible", 
-                    balance_to_string(available_balance), false, true);
+            auto fundsArea = bindWidget("funds_area", std::make_unique<Wt::WContainerWidget>());
+            auto fundsTemplate = fundsArea->addNew<FundsTemplate>(this, balance, available_balance);
             // have the selection control the visibility of the seciton
             selection->activated().connect( [this, selection, fundsArea] () {
                 int idx = selection->currentIndex() + 1;
@@ -86,12 +107,10 @@ void AccountReview::show(Wt::WContainerWidget* container)
                 fundsArea->show();
             else
                 fundsArea->hide();
-            form->addWidget(wBr());
-            form->addWidget(wBr());
             // save / back
-            auto button = form->addWidget(std::make_unique<Wt::WPushButton>("Guardar"));
+            auto button = bindWidget("save_button", std::make_unique<Wt::WPushButton>(tr("str.save")));
             button->setStyleClass("w3-btn w3-sectiion w3-teal w3-ripple");
-            button->clicked().connect([this, investor, selection, funds, funds_available, accounts, conn](){
+            button->clicked().connect([this, parent, investor, selection, fundsTemplate, accounts, conn](){
                 // did the status change?
                 int newStatus = selection->currentIndex() + 1;
                 int oldStatus = investor->get_inversionista_status_id();
@@ -108,8 +127,8 @@ void AccountReview::show(Wt::WContainerWidget* container)
                     current_account = accounts[0];
                 if ( (newStatus == 3 || newStatus == 4) )
                 {
-                    int64_t balance = get_balance(funds);
-                    int64_t available_balance = get_balance(funds_available); 
+                    int64_t balance = get_balance(fundsTemplate->funds);
+                    int64_t available_balance = get_balance(fundsTemplate->funds_available); 
                     if (current_account == nullptr)
                     {
                         current_account = std::make_shared<Account>();
@@ -128,6 +147,13 @@ void AccountReview::show(Wt::WContainerWidget* container)
                 loginMsg.set_password(parent->getRepresentante()->get_contrasena());
                 std::this_thread::sleep_for(std::chrono::milliseconds(500));
                 websocketClient->send(websocketClient->serialize(loginMsg, MessageType::LOGIN));
+                // wait for some kind of response
+                uint16_t timeWaited = 0;
+                while (current_account != nullptr && timeWaited < 10000)
+                {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(200));
+                    timeWaited += 200;
+                }
                 // trigger account update
                 parent->setInternalPath("/page1", true);
             });
@@ -141,7 +167,7 @@ void AccountReview::show(Wt::WContainerWidget* container)
 }
 
 // DatafeedListener implementation
-void AccountReview::onLoginResponse(const latinex::datafeed::LoginResponse& resp)
+void AccountReviewActivity::onLoginResponse(const latinex::datafeed::LoginResponse& resp)
 {
     if (resp.response() == "success" && websocketClient != nullptr && current_account != nullptr)
     {
@@ -149,7 +175,6 @@ void AccountReview::onLoginResponse(const latinex::datafeed::LoginResponse& resp
         msg.set_id(current_account->get_id());
         websocketClient->send(websocketClient->serialize(msg, MessageType::SINGLE_ACCOUNT_UPDATE));
         std::this_thread::sleep_for(std::chrono::milliseconds(200));
-        current_account = nullptr;
-        completed = true;
     }
+    current_account = nullptr;
 }
